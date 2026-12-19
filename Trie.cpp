@@ -86,6 +86,43 @@ bool Trie::startsWith(const string& prefix) {
     return findNode(prefix) != nullptr;
 }
 
+// Autocomplete: return every word that starts with 'prefix'.
+// Returns an empty list if the prefix is empty, invalid, or not in the Trie.
+vector<string> Trie::getSuggestions(const string& prefix) {
+    vector<string> results;
+
+    if (prefix.empty()) {
+        return results;
+    }
+
+    // Step 1: walk down to the node of the last prefix letter.
+    TrieNode* prefixNode = findNode(prefix);
+    if (prefixNode == nullptr) {
+        return results;   // no word starts with this prefix
+    }
+
+    // Step 2: DFS from that node to collect all words below it.
+    collectWords(prefixNode, prefix, results);
+    return results;
+}
+
+// DFS (Depth-First Search) using recursion.
+// Visits children in order A..Z, so the words come out in alphabetical order.
+void Trie::collectWords(TrieNode* node, string currentWord, vector<string>& results) {
+    // If a word ends here, save it.
+    if (node->isEndOfWord) {
+        results.push_back(currentWord);
+    }
+
+    // Go deeper into every child that exists.
+    for (int i = 0; i < 26; i++) {
+        if (node->children[i] != nullptr) {
+            char letter = 'A' + i;   // 0 -> 'A', 1 -> 'B', ...
+            collectWords(node->children[i], currentWord + letter, results);
+        }
+    }
+}
+
 // Delete a node and everything below it (post-order: children first, then the node).
 void Trie::deleteNode(TrieNode* node) {
     if (node == nullptr) {
