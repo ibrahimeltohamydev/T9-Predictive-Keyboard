@@ -2,6 +2,21 @@
 
 using namespace std;
 
+// T9 keypad: KEYPAD[digit] = letters on that key.
+// Keys 0 and 1 have no letters.
+const string KEYPAD[10] = {
+    "",     // 0
+    "",     // 1
+    "ABC",  // 2
+    "DEF",  // 3
+    "GHI",  // 4
+    "JKL",  // 5
+    "MNO",  // 6
+    "PQRS", // 7
+    "TUV",  // 8
+    "WXYZ"  // 9
+};
+
 // Constructor: an empty Trie is just one empty root node.
 Trie::Trie() {
     root = new TrieNode();
@@ -120,6 +135,55 @@ void Trie::collectWords(TrieNode* node, string currentWord, vector<string>& resu
             char letter = 'A' + i;   // 0 -> 'A', 1 -> 'B', ...
             collectWords(node->children[i], currentWord + letter, results);
         }
+    }
+}
+
+// T9 prediction: return every word whose letters match the digits exactly.
+// Example: "4663" -> GONE GOOD HOME HOOD HOOF
+// Returns an empty list if digits is empty or contains anything other than 2-9.
+vector<string> Trie::t9Search(const string& digits) {
+    vector<string> results;
+
+    if (digits.empty()) {
+        return results;
+    }
+
+    for (char d : digits) {
+        if (d < '2' || d > '9') {
+            return results;   // invalid input: 0, 1, letters, symbols
+        }
+    }
+
+    t9Helper(root, digits, 0, "", results);
+    return results;
+}
+
+// Recursive T9 traversal.
+// node        = where we are in the Trie
+// index       = which digit we are processing now
+// currentWord = letters chosen so far
+void Trie::t9Helper(TrieNode* node, const string& digits, int index,
+                    string currentWord, vector<string>& results) {
+    // Base case: all digits used. Keep the word only if a word ends here.
+    if (index == (int)digits.size()) {
+        if (node->isEndOfWord) {
+            results.push_back(currentWord);
+        }
+        return;
+    }
+
+    // Letters on the current key, e.g. '4' -> "GHI"
+    string letters = KEYPAD[digits[index] - '0'];
+
+    for (char letter : letters) {
+        TrieNode* child = node->children[letter - 'A'];
+
+        // Pruning: no word continues with this letter, so skip this whole branch.
+        if (child == nullptr) {
+            continue;
+        }
+
+        t9Helper(child, digits, index + 1, currentWord + letter, results);
     }
 }
 
