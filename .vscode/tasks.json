@@ -1,0 +1,60 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build Console",
+            "detail": "main.cpp + Trie.cpp + Dictionary.cpp -> main.exe",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "-std=c++17",
+                "-Wall",
+                "main.cpp",
+                "Trie.cpp",
+                "Dictionary.cpp",
+                "-o",
+                "main.exe",
+                "-static"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
+        },
+        {
+            "type": "cppbuild",
+            "label": "Build GUI",
+            "detail": "gui.cpp + Trie.cpp + Dictionary.cpp -> t9_gui.exe",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "-std=c++17",
+                "-Wall",
+                "gui.cpp",
+                "Trie.cpp",
+                "Dictionary.cpp",
+                "-o",
+                "t9_gui.exe",
+                "-static",
+                "-mwindows",
+                "-lfltk",
+                "-lole32",
+                "-luuid",
+                "-lcomctl32",
+                "-lws2_32",
+                "-lwinspool",
+                "-lgdi32",
+                "-lcomdlg32"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
+        }
+    ]
+}
